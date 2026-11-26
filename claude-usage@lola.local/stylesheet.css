@@ -1,0 +1,70 @@
+.claude-buddy-card {
+  background-color: rgba(38, 33, 29, 0.82);
+  border: 1px solid rgba(217, 119, 87, 0.45);
+  border-radius: 22px;
+  padding: 16px 18px 14px 18px;
+  color: #f5efe6;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.claude-buddy-header {
+  spacing: 12px;
+  margin-bottom: 10px;
+}
+
+.claude-buddy-title {
+  font-size: 17px;
+  font-weight: bold;
+  color: #f5efe6;
+}
+
+.claude-buddy-mood {
+  font-size: 12px;
+  color: #e8b9a3;
+}
+
+.claude-buddy-row {
+  margin-top: 8px;
+  spacing: 4px;
+}
+
+.claude-buddy-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #d8cfc4;
+}
+
+.claude-buddy-left {
+  font-size: 12px;
+  font-weight: bold;
+  color: #f5efe6;
+}
+
+.claude-buddy-track {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  height: 9px;
+}
+
+.claude-buddy-fill {
+  border-radius: 6px;
+  height: 9px;
+}
+
+.claude-buddy-reset {
+  font-size: 11px;
+  color: #b3a89c;
+}
+
+.claude-buddy-footer {
+  margin-top: 10px;
+  font-size: 10px;
+  color: #8f857a;
+}
+
+/* brought above windows with Super+C */
+.claude-buddy-card.claude-buddy-front {
+  background-color: rgba(38, 33, 29, 0.96);
+  border: 1px solid rgba(217, 119, 87, 0.9);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}

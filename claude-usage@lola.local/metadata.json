@@ -1,0 +1,12 @@
+{
+  "uuid": "claude-usage@lola.local",
+  "name": "Claude Usage Buddy",
+  "description": "A cute desktop widget showing how much of your Claude plan usage is left and when it resets.",
+  "shell-version": [
+    "48",
+    "49",
+    "50"
+  ],
+  "version": 2,
+  "settings-schema": "org.gnome.shell.extensions.claude-usage"
+}
