@@ -325,7 +325,8 @@ class Buddy {
                 this._render();
                 return;
             }
-            const status = msg.get_status();
+            // status_code is a plain number; get_status() throws on codes Soup has no enum for (e.g. 429)
+            const status = msg.status_code;
             if (status === 401 || status === 403)
                 this._state = 'expired';
             else if (status !== 200)
