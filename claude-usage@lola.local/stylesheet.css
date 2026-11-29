@@ -68,3 +68,26 @@
   border: 1px solid rgba(217, 119, 87, 0.9);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
 }
+
+/* lock screen (public: Clawd's pose and a generic line only) */
+.claude-lock-clawd {
+  margin-top: 28px;
+  spacing: 6px;
+}
+
+.claude-lock-line {
+  font-size: 15pt;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.claude-lock-hint {
+  font-size: 12pt;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.claude-lock-prompt-clawd {
+  margin-bottom: 14px;
+}

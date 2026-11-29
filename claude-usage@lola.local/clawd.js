@@ -349,6 +349,59 @@ const SCENES = {
         cr.fill();
     },
 
+    // lock screen, nothing running: curled up flat, breathing slowly, z's drifting up
+    nap: (cr, g, f) => {
+        const {p, ph, ox, oy} = g;
+        const breath = (f >> 3) % 2;                     // slow in / out
+        const top = oy + 1.6 * ph - breath * ph * 0.25;
+        const bottom = oy + 5 * ph;
+        rgba(cr, CREAM, 0.18);                           // pillow
+        cr.rectangle(ox + 1 * p, bottom - ph * 0.6, 16 * p, ph * 0.6);
+        cr.fill();
+        rgba(cr, ORANGE);
+        cr.rectangle(ox + 3 * p, top, 12 * p, bottom - ph * 0.6 - top);   // squashed body
+        cr.rectangle(ox + 1.5 * p, bottom - ph * 1.6, 1.5 * p, ph);       // arms tucked
+        cr.rectangle(ox + 15 * p, bottom - ph * 1.6, 1.5 * p, ph);
+        cr.fill();
+        rgba(cr, INK);
+        for (const ex of [5, 12])
+            cr.rectangle(ox + ex * p, top + ph * 0.75, p, 2);
+        cr.fill();
+        for (let i = 0; i < 3; i++) {                    // z's float up and fade
+            const t = ((f >> 1) + i * 5) % 15;
+            rgba(cr, CREAM, 0.9 * (1 - t / 15));
+            pixelZ(cr, ox + (13.5 + i * 1.4) * p + t * 0.6, top - 10 - t * 2.4, Math.max(1.5, p / 3.5) + i * 0.5);
+        }
+    },
+
+    // lock screen at night: nightcap Clawd asleep under a pixel moon, stars twinkling
+    moonlit: (cr, g, f, b, w, h) => {
+        SCENES.night(cr, g, f, b, w, h);
+        const s = Math.max(2, Math.round(g.p / 2.5));    // moon pixel size
+        const mx = Math.round(g.ox + 1.5 * g.p), my = 2;
+        cr.setSourceRGBA(1, 0.93, 0.62, 1);
+        // 6×6 crescent, opening to the right
+        const moon = ['..##..', '.##...', '##....', '##....', '.##...', '..##..'];
+        moon.forEach((row, y) => [...row].forEach((c, x) => {
+            if (c === '#')
+                cr.rectangle(mx + x * s, my + y * s, s, s);
+        }));
+        cr.fill();
+        for (const [i, sx, sy] of [[0, 0.62, 0.05], [1, 0.9, 0.22], [2, 0.36, 0.14]]) {
+            if ((f >> 2) % 3 === i)                       // one star blinks off at a time
+                continue;
+            cr.setSourceRGBA(1, 1, 1, 0.85);
+            cr.rectangle(Math.round(w * sx), Math.round(h * sy), s - 1, s - 1);
+            cr.fill();
+        }
+    },
+
+    // lock screen, unlock prompt just appeared: eyes pop open, big stretch
+    wake: (cr, g, f) => {
+        front(cr, g, {eyes: f < 2 ? 'down' : 'open', armL: 'high', armR: 'high', dy: f % 4 < 2 ? -2 : 0});
+        sparkle(cr, g.ox + 16 * g.p, g.oy - 8, g.p * 0.8);
+    },
+
     // idle fidgets
     look: (cr, g, f, b) => front(cr, g, {eyes: b ? 'closed' : 'open', look: [-1, -1, -1, 0, 1, 1, 1, 0][(f >> 1) % 8]}),
     hop: (cr, g, f) => front(cr, g, {eyes: 'happy', dy: -Math.round(Math.abs(Math.sin(f * 0.7)) * 6)}),
@@ -356,7 +409,7 @@ const SCENES = {
 };
 
 export const ANIMATED = new Set(['typing', 'running', 'web', 'reading', 'thinking', 'waiting',
-    'oops', 'done', 'fresh', 'night', 'morning', 'look', 'hop', 'wave', 'confused']);
+    'oops', 'done', 'fresh', 'night', 'morning', 'look', 'hop', 'wave', 'confused', 'nap', 'wake', 'moonlit']);
 
 export function drawClawd(cr, w, h, scene, frame, blink) {
     const g = frontGrid(w, h);

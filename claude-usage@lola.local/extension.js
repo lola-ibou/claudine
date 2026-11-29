@@ -23,6 +23,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {drawClawd, ANIMATED} from './clawd.js';
 import {ActivityWatcher} from './activity.js';
+import {LockClawd} from './lockscreen.js';
 
 const USAGE_URL = 'https://api.anthropic.com/api/oauth/usage';
 const CLAUDE_DIR = GLib.build_filenamev([GLib.get_home_dir(), '.claude']);
@@ -226,6 +227,35 @@ class Buddy {
 
     // ---------- bring to front (Super+C) ----------
 
+    // Screen locked: the card (and its usage numbers) must not show on the public lock screen.
+    setLocked(locked) {
+        if (locked) {
+            if (this._front) {
+                // instantly, no fade: in uiGroup the card could sit above the shield
+                this._front = false;
+                if (this._stageId)
+                    global.stage.disconnect(this._stageId);
+                this._stageId = 0;
+                this.actor.remove_all_transitions();
+                this.actor.remove_style_class_name('claude-buddy-front');
+                this._reparent(Main.layoutManager._backgroundGroup);
+                this.actor.opacity = 255;
+            }
+            this.actor.hide();
+        } else {
+            this.actor.show();
+            this._refresh();
+        }
+    }
+
+    get activity() {
+        return this._activity;
+    }
+
+    get limits() {
+        return this._limits;
+    }
+
     toggleFront() {
         if (this._front)
             this._lower();
@@ -350,13 +380,13 @@ class Buddy {
         if (Array.isArray(data.limits) && data.limits.length) {
             return data.limits
                 .filter(l => typeof l.percent === 'number')
-                .map(l => ({label: humanize(l.kind), used: l.percent, resetsAt: l.resets_at}));
+                .map(l => ({kind: l.kind, label: humanize(l.kind), used: l.percent, resetsAt: l.resets_at}));
         }
         const out = [];
         if (data.five_hour)
-            out.push({label: LABELS.session, used: data.five_hour.utilization, resetsAt: data.five_hour.resets_at});
+            out.push({kind: 'session', label: LABELS.session, used: data.five_hour.utilization, resetsAt: data.five_hour.resets_at});
         if (data.seven_day)
-            out.push({label: LABELS.weekly_all, used: data.seven_day.utilization, resetsAt: data.seven_day.resets_at});
+            out.push({kind: 'weekly_all', label: LABELS.weekly_all, used: data.seven_day.utilization, resetsAt: data.seven_day.resets_at});
         return out;
     }
 
@@ -512,16 +542,38 @@ class Buddy {
 }
 
 export default class ClaudeUsageBuddy extends Extension {
+    // Also runs in the 'unlock-dialog' session mode (see metadata.json): enable()/disable()
+    // are not called on lock, so follow the session mode to swap desktop card <-> lock-screen Clawd.
     enable() {
         this._buddy = new Buddy();
         // Keybinding names are global across all extensions: keep this one unique.
         Main.wm.addKeybinding('claude-buddy-toggle', this.getSettings(),
             Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-            () => this._buddy?.toggleFront());
+            () => {
+                if (!Main.sessionMode.isLocked)
+                    this._buddy?.toggleFront();
+            });
+        Main.sessionMode.connectObject('updated', () => this._syncMode(), this);
+        this._syncMode();
+    }
+
+    _syncMode() {
+        const locked = Main.sessionMode.isLocked;
+        if (locked && !this._lock) {
+            this._buddy.setLocked(true);
+            this._lock = new LockClawd(this._buddy.activity, () => this._buddy?.limits);
+        } else if (!locked && this._lock) {
+            this._lock.destroy();
+            this._lock = null;
+            this._buddy.setLocked(false);
+        }
     }
 
     disable() {
+        Main.sessionMode.disconnectObject(this);
+        this._lock?.destroy();
+        this._lock = null;
         Main.wm.removeKeybinding('claude-buddy-toggle');
         this._buddy?.destroy();
         this._buddy = null;
