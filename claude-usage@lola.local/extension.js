@@ -514,14 +514,15 @@ class Buddy {
 export default class ClaudeUsageBuddy extends Extension {
     enable() {
         this._buddy = new Buddy();
-        Main.wm.addKeybinding('toggle-front', this.getSettings(),
+        // Keybinding names are global across all extensions: keep this one unique.
+        Main.wm.addKeybinding('claude-buddy-toggle', this.getSettings(),
             Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             () => this._buddy?.toggleFront());
     }
 
     disable() {
-        Main.wm.removeKeybinding('toggle-front');
+        Main.wm.removeKeybinding('claude-buddy-toggle');
         this._buddy?.destroy();
         this._buddy = null;
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
   <schema id="org.gnome.shell.extensions.claude-usage" path="/org/gnome/shell/extensions/claude-usage/">
-    <key name="toggle-front" type="as">
+    <key name="claude-buddy-toggle" type="as">
       <default><![CDATA[['<Super>c']]]></default>
       <summary>Bring the widget above windows</summary>
       <description>Press again, or click anywhere else, to send it back to the desktop.</description>
