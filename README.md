@@ -3,6 +3,18 @@
 A GNOME Shell desktop widget (Ubuntu 26.04, GNOME 50, Wayland): Clawd shows how much of
 your Claude plan you've used, when the limits reset, and reacts to what Claude is doing.
 
+<p>
+  <img src="screenshots/widget.png" alt="The widget: Clawd with a coffee says Good morning, session 7% used, weekly 13% used, with reset times" width="310">
+  <img src="screenshots/activity.png" alt="Clawd reading a book while Claude reads files, then celebrating when Claude is done" width="310">
+</p>
+
+<details>
+<summary>All of Clawd's poses</summary>
+
+<img src="screenshots/poses.png" alt="Sprite sheet of every Clawd animation: idle, sweating, napping, thinking, typing, reading, celebrating, sleeping in a nightcap, coffee and more" width="150">
+
+</details>
+
 - `claude-usage@lola.local/extension.js` — the widget, usage fetching, scenes, Super+C toggle
 - `claude-usage@lola.local/clawd.js` — Clawd's pixel drawings (pure cairo)
 - `claude-usage@lola.local/activity.js` — follows `~/.claude/projects/*/*.jsonl` to see what Claude is doing
