@@ -40,11 +40,25 @@ check `js/ui/unlockDialog.js` still has them (`gresource extract
 /usr/lib/gnome-shell/libshell-*.so /org/gnome/shell/ui/unlockDialog.js`). If they're gone,
 the lock-screen Clawd quietly doesn't appear; the desktop card is unaffected.
 
-## Install / switch versions
+## Install
+
+Needs GNOME Shell 48–50 and [Claude Code](https://claude.com/claude-code) logged in
+(the widget reads `~/.claude/.credentials.json`).
+
+```bash
+git clone <repo-url> claudine && cd claudine
+./install.sh                 # copies, compiles the settings schema, enables the extension
+gnome-session-quit --logout  # Wayland: code loads at login
+```
+
+Update: `git pull && ./install.sh`, then log out and back in.
+Uninstall: `gnome-extensions uninstall claude-usage@lola.local`.
+
+## Switch versions
 
 ```bash
 ./install.sh                 # installs whatever is checked out
-gnome-session-quit --logout  # Wayland: code loads at login
+gnome-session-quit --logout
 ```
 
 ## Try a feature, keep or drop it
